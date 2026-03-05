@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<title>Civic Complaint Dashboard</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial;
+}
+
+body{
+background:#eef2f7;
+}
+
+/* HEADER */
+
+header{
+background:#2c3e50;
+color:white;
+padding:20px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+/* LAYOUT */
+
+.container{
+display:grid;
+grid-template-columns:350px 1fr;
+gap:30px;
+padding:30px;
+}
+
+/* FORM CARD */
+
+.form-card{
+background:white;
+padding:25px;
+border-radius:10px;
+box-shadow:0 4px 12px rgba(0,0,0,0.1);
+}
+
+.form-card input,
+.form-card select,
+.form-card textarea{
+width:100%;
+padding:10px;
+margin:8px 0;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+.form-card textarea{
+height:80px;
+}
+
+.form-card button{
+width:100%;
+padding:10px;
+background:#3498db;
+border:none;
+color:white;
+border-radius:6px;
+cursor:pointer;
+}
+
+.form-card button:hover{
+background:#2980b9;
+}
+
+/* MAP */
+
+#map{
+height:220px;
+margin-top:15px;
+border-radius:8px;
+}
+
+/* COMPLAINTS */
+
+.complaints{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+gap:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 3px 10px rgba(0,0,0,0.1);
+}
+
+.status{
+margin-top:10px;
+padding:5px 10px;
+border-radius:5px;
+color:white;
+display:inline-block;
+}
+
+.pending{
+background:#e74c3c;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h2>Civic Complaint Dashboard</h2>
+<h3 id="welcome"></h3>
+
+</header>
+
+
+<div class="container">
+
+<!-- LEFT SIDE -->
+
+<div class="form-card">
+
+<h3>Submit Public Issue</h3>
+
+<input type="text" id="title" placeholder="Issue Title">
+
+<select id="category">
+<option>Road Damage</option>
+<option>Garbage</option>
+<option>Water Leakage</option>
+<option>Street Light</option>
+</select>
+
+<input type="text" id="address" placeholder="Enter Address">
+
+<textarea id="description" placeholder="Describe the issue"></textarea>
+
+<button onclick="addComplaint()">Submit Complaint</button>
+
+<div id="map"></div>
+
+<input type="text" id="coords" placeholder="Selected Location" readonly>
+
+</div>
+
+
+<!-- RIGHT SIDE -->
+
+<div>
+
+<h3 style="margin-bottom:15px">Your Complaints</h3>
+
+<div class="complaints" id="complaintList"></div>
+
+</div>
+
+</div>
+
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+
+/* Welcome */
+
+let name = localStorage.getItem("name");
+
+if(name){
+document.getElementById("welcome").innerText="Welcome "+name;
+}
+
+
+/* Add Complaint */
+
+function addComplaint(){
+
+let title=document.getElementById("title").value;
+let category=document.getElementById("category").value;
+let address=document.getElementById("address").value;
+
+if(title=="" || address==""){
+alert("Please enter complaint details");
+return;
+}
+
+let card=document.createElement("div");
+card.className="card";
+
+card.innerHTML=`
+<h4>${title}</h4>
+<p>Category: ${category}</p>
+<p>Address: ${address}</p>
+<span class="status pending">Pending</span>
+`;
+
+document.getElementById("complaintList").appendChild(card);
+
+}
+
+
+/* Leaflet Map */
+
+var map = L.map('map').setView([12.9716,77.5946],13);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+maxZoom:19
+}).addTo(map);
+
+var marker;
+
+map.on('click',function(e){
+
+var lat=e.latlng.lat.toFixed(5);
+var lng=e.latlng.lng.toFixed(5);
+
+document.getElementById("coords").value=lat+","+lng;
+
+if(marker){
+map.removeLayer(marker);
+}
+
+marker=L.marker([lat,lng]).addTo(map);
+
+});
+
+</script>
+
+</body>
+
+</html>
